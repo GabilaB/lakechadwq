@@ -3,7 +3,7 @@
 Field-data contracts and validation tooling for the Lake Chad water-quality retrieval study.
 
 ## Status
-Move 1 of 5: data contract and CI. Satellite match-ups, benchmarking and serving follow.
+Step 1 of 5: data contract and CI. Satellite match-ups, benchmarking and serving follow.
 
 ## Data
 `data/raw/field_samples_2026-04.csv`: 11 surface samples, collected 25-27 April 2026 along the Chari reach,

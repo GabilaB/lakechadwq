@@ -37,13 +37,13 @@ def run(raw: Path = RAW, out: Path = OUT, manifest: Path = MANIFEST) -> pd.DataF
     df.to_parquet(out, index=False)
     cfg = load_config()
     manifest.write_text(json.dumps({
-    "dataset": cfg["dataset"],
-    "crs": cfg["crs"],
-    "n_rows": len(df),
-    "raw_sha256": sha256(raw),
-    "chla_at_floor_n": int(df["chla_at_floor"].sum()),
-    "holding_days_range": [int(df["holding_days"].min()), int(df["holding_days"].max())],
-    "lab": cfg["lab"],
+        "dataset": cfg["dataset"],
+        "crs": cfg["crs"],
+        "n_rows": len(df),
+        "raw_sha256": sha256(raw),
+        "chla_at_floor_n": int(df["chla_at_floor"].sum()),
+        "holding_days_range": [int(df["holding_days"].min()), int(df["holding_days"].max())],
+        "lab": cfg["lab"],
     }, indent=2, default=str))
     return df
 
