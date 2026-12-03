@@ -39,7 +39,7 @@ def run(raw: Path = RAW, out: Path = OUT, manifest: Path = MANIFEST) -> pd.DataF
     manifest.write_text(json.dumps({
         "dataset": cfg["dataset"],
         "crs": cfg["crs"],
-        "n_rows": int(len(df)),
+        "n_rows": len(df),
         "raw_sha256": sha256(raw),
         "parquet_sha256": sha256(out),
         "chla_at_floor_n": int(df["chla_at_floor"].sum()),

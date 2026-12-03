@@ -39,7 +39,7 @@ class FieldSample(BaseModel):
     holding_days: int = Field(ge=0, description="Collection to start of lab analysis (days)")
 
     @model_validator(mode="after")
-    def _within_bounds(self) -> "FieldSample":
+    def _within_bounds(self) -> FieldSample:
         cfg = load_config()
         b = cfg["bounds"]
         lo, hi = b["lon"]
