@@ -1,0 +1,15 @@
+dataset: lakechad_field_samples_2026_04
+crs: EPSG:4326
+lab:
+  name: University of Dschang, URASCE/LABASCE
+  certificate_date: 2026-05-24
+  samples_received: 2026-05-08
+  analysis_start: 2026-05-10
+chla_reporting_floor_ugl: 0.27   # lowest reported value; treated as censored, not as a measurement
+bounds:
+  lon: [14.5, 15.5]
+  lat: [11.8, 12.6]
+  collection_date: [2026-04-25, 2026-04-27]
+  turbidity_ntu: [0.0, 1000.0]
+  chla_ugl: [0.0, 500.0]
+expected_n: 11

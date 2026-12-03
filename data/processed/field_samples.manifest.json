@@ -1,0 +1,18 @@
+{
+  "dataset": "lakechad_field_samples_2026_04",
+  "crs": "EPSG:4326",
+  "n_rows": 11,
+  "raw_sha256": "b7fecf8cfce88c7edcdbc06c162d7b372d79a54a656ccffdf937e96b7a84f948",
+  "parquet_sha256": "ba1634a1a727718be3ed275677289c730cfa466aaf6cacd66efe61b2a3a8e90b",
+  "chla_at_floor_n": 6,
+  "holding_days_range": [
+    13,
+    15
+  ],
+  "lab": {
+    "name": "University of Dschang, URASCE/LABASCE",
+    "certificate_date": "2026-05-24",
+    "samples_received": "2026-05-08",
+    "analysis_start": "2026-05-10"
+  }
+}
