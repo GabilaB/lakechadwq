@@ -62,30 +62,38 @@ class RasterioReader:
             d.close()
 
 
-def _scale_offset(asset) -> tuple[float, float]:
-    """Scale/offset from the STAC raster extension. Sentinel-2 baseline >= 04.00 carries a -0.1
-    offset, so hard-coding 0.0001 would silently bias every reflectance."""
+def _scale_offset(asset, apply_offset: bool = True) -> tuple[float, float]:
+    """Scale/offset from the STAC raster extension.
+
+    Sentinel-2 L2A on Earth Search: the STAC metadata lists offset -0.1, but a direct pixel check
+    (site 5, 2026-04-24, baseline 05.12) shows DN * 0.0001 already matches GEE
+    S2_SR_HARMONIZED, and applying the -0.1 biases every band ~0.10 low. For Sentinel-2 the
+    offset is therefore ignored (apply_offset=False). Landsat keeps the STAC values.
+    """
     rb = asset.extra_fields.get("raster:bands")
     if rb and "scale" in rb[0]:
-        return float(rb[0]["scale"]), float(rb[0].get("offset", 0.0))
+        return float(rb[0]["scale"]), float(rb[0].get("offset", 0.0)) if apply_offset else 0.0
     return 1.0, 0.0
 
 
 def search_scenes(samples: pd.DataFrame, collection: str, pad_days: int,
-                  max_cloud: float = 60.0) -> list:
+                  max_cloud: float = 100.0) -> list:
     from pystac_client import Client  # lazy
 
     d = pd.to_datetime(samples["collection_date"])
     d0, d1 = d.min() - timedelta(days=pad_days), d.max() + timedelta(days=pad_days + 1)
     bbox = [samples["lon"].min() - .02, samples["lat"].min() - .02,
             samples["lon"].max() + .02, samples["lat"].max() + .02]
+    # No scene-level cloud filter by default: a cloudy scene can still be clear at a given point,
+    # so point-level QA decides.
+    query = {"eo:cloud_cover": {"lt": max_cloud}} if max_cloud < 100 else None
     search = Client.open(EARTH_SEARCH).search(
-        collections=[collection], bbox=bbox, datetime=f"{d0:%Y-%m-%d}/{d1:%Y-%m-%d}",
-        query={"eo:cloud_cover": {"lt": max_cloud}})
+        collections=[collection], bbox=bbox, datetime=f"{d0:%Y-%m-%d}/{d1:%Y-%m-%d}", query=query)
     return list(search.items())
 
 
-def items_to_scenes(items: list, family: str) -> Iterator[Scene]:
+def items_to_scenes(items: list, family: str,
+                    apply_stac_offset: bool = False) -> Iterator[Scene]:
     amap, kind, level = ((S2_ASSETS, "s2_scl", "L2A") if family == "s2"
                          else (LS_ASSETS, "landsat_qa", "L2"))
     for it in items:
@@ -95,8 +103,22 @@ def items_to_scenes(items: list, family: str) -> Iterator[Scene]:
             acquired=datetime.fromisoformat(it.properties["datetime"].replace("Z", "+00:00")),
             reader=RasterioReader({b: it.assets[k].href for b, k in present.items()}),
             qa_kind=kind, qa_band="qa", cloud_cover=it.properties.get("eo:cloud_cover"),
-            scale_offset={b: _scale_offset(it.assets[k]) for b, k in present.items() if b != "qa"},
+            scale_offset={b: _scale_offset(it.assets[k], apply_stac_offset or family != "s2")
+                          for b, k in present.items() if b != "qa"},
         )
+
+
+def gdal_env_options() -> dict:
+    """GDAL/curl settings. Set LAKECHADWQ_CA_BUNDLE (or REQUESTS_CA_BUNDLE) to a PEM file that
+    includes your network's private root CA instead of disabling TLS verification."""
+    import os
+
+    opts = {"GDAL_HTTP_MAX_RETRY": "3", "GDAL_HTTP_RETRY_DELAY": "1"}
+    ca = (os.environ.get("LAKECHADWQ_CA_BUNDLE") or os.environ.get("REQUESTS_CA_BUNDLE")
+          or os.environ.get("SSL_CERT_FILE"))
+    if ca:
+        opts["CURL_CA_BUNDLE"] = ca
+    return opts
 
 
 def main() -> None:
@@ -120,7 +142,10 @@ def main() -> None:
         print(" ", it.id, it.properties["datetime"], "cloud", it.properties.get("eo:cloud_cover"))
     if a.dry_run:
         return
-    out = run_matchups(samples, items_to_scenes(items, a.family), cfg)
+    import rasterio
+
+    with rasterio.Env(**gdal_env_options()):
+        out = run_matchups(samples, items_to_scenes(items, a.family, cfg.apply_stac_offset), cfg)
     validate_matchups(out, cfg)
     print(coverage_report(samples, out).to_string(index=False))
     path = a.out.format(family=a.family)

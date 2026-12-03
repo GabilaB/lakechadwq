@@ -2,7 +2,7 @@
   "dataset": "lakechad_field_samples_2026_04",
   "crs": "EPSG:4326",
   "n_rows": 11,
-  "raw_sha256": "b7fecf8cfce88c7edcdbc06c162d7b372d79a54a656ccffdf937e96b7a84f948",
+  "raw_sha256": "53177c59d2c3fe402abd7749874cf2915659c7043fd8a9b2cf57c4ec29975260",
   "chla_at_floor_n": 6,
   "holding_days_range": [
     13,

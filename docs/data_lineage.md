@@ -7,3 +7,5 @@
 5. `python -m lakechadwq.matchup.live` joins each sample to satellite scenes and writes `data/processed/matchups_<family>.parquet`, carrying every protocol parameter as `cfg_*` columns.
 
 Open items: sampling depth, replicate count, sample preservation, Chl-a method and detection limit (none appear on the lab certificate).
+
+Coordinates: authoritative source is the field GPS table as held in the GEE site-browser script; IDs 7-11 in the first transcription were incorrect and were replaced (see decision log).

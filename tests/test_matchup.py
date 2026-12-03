@@ -4,6 +4,7 @@ import pytest
 from lakechadwq.matchup import coverage_report, load_matchup_config, run_matchups, validate_matchups
 from lakechadwq.matchup.protocol import MatchupConfig
 from lakechadwq.matchup.scene import GridTransform
+from lakechadwq.matchup.runner import lag_bin
 from lakechadwq.matchup.synthetic import make_scene
 
 LON, LAT = 14.9653, 12.0966
@@ -93,7 +94,7 @@ def test_reflectance_scale_applied(cfg, sample):
 
 def test_provenance_and_contract(cfg, sample):
     out = run_matchups(sample, [scene("A", "2026-04-26")], cfg)
-    assert out.loc[0, "cfg_max_days"] == 3 and out.loc[0, "cfg_window_px"] == 3
+    assert out.loc[0, "cfg_max_days"] == cfg.max_days and out.loc[0, "cfg_window_px"] == 3
     validate_matchups(out, cfg)
 
 
@@ -118,3 +119,55 @@ def test_config_rejects_even_window():
 def test_raster_edge_does_not_crash(cfg, sample):
     sc = make_scene("tiny", f"2026-04-26{T}", center_lonlat=(LON, LAT), size=2)
     assert not run_matchups(sample, [sc], cfg).loc[0, "qc_pass"]
+
+
+def test_protocol_window_is_ten_days(cfg):
+    assert cfg.max_days == 10 and cfg.apply_stac_offset is False
+
+
+def test_lag_bins():
+    assert [lag_bin(d) for d in (0, 1, -3, 4, 7, 8, -10, 11)] == [
+        "0d", "1-3d", "1-3d", "4-7d", "4-7d", "8-10d", "8-10d", ">10d"]
+
+
+def test_off_tile_scene_is_no_data_not_cloud(cfg, sample):
+    far = make_scene("off", f"2026-04-24{T}", center_lonlat=(LON + 1.0, LAT))
+    out = run_matchups(sample, [far], cfg)
+    assert out.loc[0, "qc_reason"] == "no_data_at_point" and not bool(out.loc[0, "covered"])
+    rep = coverage_report(sample, out)
+    assert rep.loc[0, "n_covering"] == 0 and rep.loc[0, "fail_reasons"] == ""
+
+
+def test_coverage_report_ignores_off_tile_reasons(cfg, sample):
+    far = make_scene("off", f"2026-04-24{T}", center_lonlat=(LON + 1.0, LAT))
+    cloudy = scene("C", "2026-04-26", cloud_patch=True)
+    rep = coverage_report(sample, run_matchups(sample, [far, cloudy], cfg))
+    assert rep.loc[0, "n_scenes_in_window"] == 2 and rep.loc[0, "n_covering"] == 1
+    assert "cloud" in rep.loc[0, "fail_reasons"] and "no_data" not in rep.loc[0, "fail_reasons"]
+
+
+def test_small_negative_within_tolerance_passes(cfg, sample):
+    water = {"blue": 0.06, "green": 0.08, "red": 0.07, "rededge1": 0.06, "nir": -0.003,
+             "swir16": 0.01}
+    assert bool(run_matchups(sample, [scene("A", "2026-04-26", water=water)], cfg).loc[0, "qc_pass"])
+
+
+def test_large_negative_fails(cfg, sample):
+    water = {"blue": -0.03, "green": 0.08, "red": 0.07, "rededge1": 0.06, "nir": 0.04,
+             "swir16": 0.01}
+    out = run_matchups(sample, [scene("A", "2026-04-26", water=water)], cfg)
+    assert "negative_reflectance" in out.loc[0, "qc_reason"]
+
+
+def test_cv_stable_for_near_zero_red(cfg, sample):
+    water = {"blue": 0.06, "green": 0.08, "red": 0.003, "rededge1": 0.06, "nir": 0.04,
+             "swir16": 0.01}
+    out = run_matchups(sample, [scene("A", "2026-04-26", water=water, noise=0.3, seed=1)], cfg)
+    assert "heterogeneous_window" not in out.loc[0, "qc_reason"]
+
+
+def test_scl_class_counts_recorded(cfg, sample):
+    out = run_matchups(sample, [scene("A", "2026-04-26", cloud_patch=True)], cfg)
+    assert out.loc[0, "qa_class_counts"] == "9:9"
+    clean = run_matchups(sample, [scene("B", "2026-04-26")], cfg)
+    assert clean.loc[0, "qa_class_counts"] == "6:9"

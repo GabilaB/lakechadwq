@@ -12,7 +12,7 @@ Lake Chad water-quality retrieval pipeline. Currently: Step 1 (field-data contra
 | 5 | Production layer: versioning, drift, API | planned |
 
 ## Data
-11 surface samples, 25-27 April 2026, Chari reach; Dschang lab. Six of 11 chlorophyll-a values equal the 0.27 ug/L floor and are flagged `chla_at_floor` (censored). Holding time 13-15 days.
+11 surface samples, 25-27 April 2026: IDs 1-7 river reach, 9-10 delta transition, 8 and 11 Lake Chad pool; Dschang lab. Six of 11 chlorophyll-a values equal the 0.27 ug/L floor and are flagged `chla_at_floor` (censored). Holding time 13-15 days.
 
 ## Run
     pip install -e ".[dev]"
@@ -23,3 +23,6 @@ Lake Chad water-quality retrieval pipeline. Currently: Step 1 (field-data contra
     python -m lakechadwq.matchup.live --family s2
 
 See `docs/decision_log.md` and `docs/data_lineage.md`.
+
+## TLS on managed networks
+GDAL does not use the Windows certificate store. Point it at a CA bundle with `LAKECHADWQ_CA_BUNDLE`. Do not disable verification (`GDAL_HTTP_UNSAFESSL`) except as a short diagnostic.

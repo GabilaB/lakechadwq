@@ -19,6 +19,9 @@ class MatchupConfig:
     cv_band: str
     mndwi_min: float
     bands: tuple[str, ...]
+    cv_floor: float = 0.02
+    neg_tolerance: float = 0.01
+    apply_stac_offset: bool = False
 
     def __post_init__(self) -> None:
         if self.window_px % 2 == 0 or self.qa_context_px % 2 == 0:
@@ -29,6 +32,8 @@ class MatchupConfig:
             raise ValueError("cv_band must be one of bands")
         if not 0 < self.min_valid_frac <= 1:
             raise ValueError("min_valid_frac must be in (0, 1]")
+        if self.cv_floor <= 0 or self.neg_tolerance < 0:
+            raise ValueError("cv_floor must be > 0 and neg_tolerance >= 0")
 
     def as_dict(self) -> dict:
         return asdict(self)
