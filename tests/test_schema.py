@@ -11,8 +11,7 @@ def good():
 
 
 def test_locked_inventory_passes(good):
-    assert len(good) == 11
-    assert good["sample_id"].is_unique
+    assert len(good) == 11 and good["sample_id"].is_unique
 
 
 def test_collection_dates_are_april_2026(good):
@@ -25,7 +24,7 @@ def test_censored_chla_flag(good):
     assert (good.loc[good["chla_at_floor"], "chla_ugl"] == 0.27).all()
 
 
-def test_holding_time_is_two_to_three_weeks(good):
+def test_holding_time(good):
     assert good["holding_days"].between(13, 15).all()
 
 

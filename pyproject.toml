@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lakechadwq"
-version = "0.1.0"
-description = "Field-data contracts and validation tooling for Lake Chad water-quality retrieval"
+version = "0.2.0"
+description = "Lake Chad water-quality retrieval pipeline: field-data contracts, satellite match-ups, benchmarking"
 requires-python = ">=3.10"
-dependencies = ["pandas>=2.0", "pyarrow>=14", "pydantic>=2.5", "pyyaml>=6"]
+dependencies = ["pandas>=2.0", "pyarrow>=14", "pydantic>=2.5", "pyyaml>=6", "numpy>=1.24", "pyproj>=3.5"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+live = ["rasterio>=1.3", "pystac-client>=0.8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

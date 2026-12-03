@@ -19,7 +19,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest
-      - name: Rebuild processed data and fail if it drifts from the committed version
+      - name: Rebuild processed data and fail if it drifts from the committed manifest
         run: |
           python -m lakechadwq.ingest
           git diff --exit-code data/processed/field_samples.manifest.json

@@ -1,20 +1,25 @@
 # lakechadwq
 
-Field-data contracts and validation tooling for the Lake Chad water-quality retrieval study.
+Lake Chad water-quality retrieval pipeline. Currently: Step 1 (field-data contracts) and Step 2 (satellite match-ups).
 
 ## Status
-Step 1 of 5: data contract and CI. Satellite match-ups, benchmarking and serving follow.
+| Step | Scope | State |
+|---|---|---|
+| 1 | Field-data contracts, validation, CI | done |
+| 2 | Satellite match-ups (core + tests done; live STAC/COG reader written, not yet run live) | in progress |
+| 3 | Benchmark and local calibration, LOOCV | planned |
+| 4 | Manuscript rewrite | planned |
+| 5 | Production layer: versioning, drift, API | planned |
 
 ## Data
-`data/raw/field_samples_2026-04.csv`: 11 surface samples, collected 25-27 April 2026 along the Chari reach,
-analysed at the University of Dschang (URASCE). Turbidity in NTU, chlorophyll-a in ug/L.
-Six of 11 chlorophyll-a values equal 0.27 ug/L, the lowest reported value. They are flagged `chla_at_floor`
-and treated as censored, not as measurements. Lab analysis began 10 May 2026, so holding time is 13-15 days.
+11 surface samples, 25-27 April 2026, Chari reach; Dschang lab. Six of 11 chlorophyll-a values equal the 0.27 ug/L floor and are flagged `chla_at_floor` (censored). Holding time 13-15 days.
 
 ## Run
     pip install -e ".[dev]"
-    python -m lakechadwq.ingest      # validate and write data/processed/
+    python -m lakechadwq.ingest
     pytest
+    pip install -e ".[live]"
+    python -m lakechadwq.matchup.live --dry-run     # list candidate scenes first
+    python -m lakechadwq.matchup.live --family s2
 
-Every change is checked by CI: lint, tests on Python 3.10 and 3.12, and a rebuild that fails if the
-processed dataset differs from the committed manifest.
+See `docs/decision_log.md` and `docs/data_lineage.md`.

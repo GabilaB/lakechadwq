@@ -1,2 +1,2 @@
-"""lakechadwq: field-data contracts and validation tooling for Lake Chad water-quality retrieval."""
-__version__ = "0.1.0"
+"""lakechadwq: Lake Chad water-quality retrieval pipeline."""
+__version__ = "0.2.0"

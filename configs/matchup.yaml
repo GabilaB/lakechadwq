@@ -1,0 +1,10 @@
+# Match-up protocol. Every value is written into the output table so a reader can reproduce a
+# match-up from the table alone.
+max_days: 3                 # |scene date - sampling date| allowed, calendar days (UTC)
+window_px: 3                # statistics window, native pixels of each band
+qa_context_px: 5            # QA window for cloud screening and land-adjacency flag
+min_valid_frac: 0.67        # fraction of finite pixels required in the reference band window
+cv_max: 0.15                # window homogeneity limit on the reference band
+cv_band: red
+mndwi_min: 0.0              # window-median MNDWI must exceed this to confirm open water
+bands: [blue, green, red, rededge1, nir, swir16]

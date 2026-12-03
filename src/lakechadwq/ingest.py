@@ -1,4 +1,4 @@
-"""Ingest raw field samples into the validated, versioned processed dataset."""
+"""Ingest raw field samples into the validated processed dataset."""
 from __future__ import annotations
 
 import hashlib
@@ -25,10 +25,9 @@ def build(raw: Path = RAW) -> pd.DataFrame:
     df["collection_date"] = df["collection_date"].dt.date
     floor = cfg["chla_reporting_floor_ugl"]
     df["chla_at_floor"] = (df["chla_ugl"] - floor).abs() < 1e-9
-    analysis_start = pd.Timestamp(cfg["lab"]["analysis_start"]).date()
-    df["holding_days"] = [(analysis_start - d).days for d in df["collection_date"]]
-    df = df.sort_values("sample_id").reset_index(drop=True)
-    return validate_table(df)
+    start = pd.Timestamp(cfg["lab"]["analysis_start"]).date()
+    df["holding_days"] = [(start - d).days for d in df["collection_date"]]
+    return validate_table(df.sort_values("sample_id").reset_index(drop=True))
 
 
 def run(raw: Path = RAW, out: Path = OUT, manifest: Path = MANIFEST) -> pd.DataFrame:
@@ -40,7 +39,7 @@ def run(raw: Path = RAW, out: Path = OUT, manifest: Path = MANIFEST) -> pd.DataF
         "dataset": cfg["dataset"],
         "crs": cfg["crs"],
         "n_rows": len(df),
-        "raw_sha256": sha256(raw),
+        "raw_sha256": sha256(raw),  # raw CSV only: parquet bytes are not reproducible across envs
         "chla_at_floor_n": int(df["chla_at_floor"].sum()),
         "holding_days_range": [int(df["holding_days"].min()), int(df["holding_days"].max())],
         "lab": cfg["lab"],
@@ -49,5 +48,5 @@ def run(raw: Path = RAW, out: Path = OUT, manifest: Path = MANIFEST) -> pd.DataF
 
 
 if __name__ == "__main__":
-    df = run()
-    print(f"OK: {len(df)} samples validated and written to {OUT.relative_to(ROOT)}")
+    result = run()
+    print(f"OK: {len(result)} samples validated and written to {OUT.relative_to(ROOT)}")
