@@ -3,8 +3,8 @@ import pytest
 
 from lakechadwq.matchup import coverage_report, load_matchup_config, run_matchups, validate_matchups
 from lakechadwq.matchup.protocol import MatchupConfig
-from lakechadwq.matchup.scene import GridTransform
 from lakechadwq.matchup.runner import lag_bin
+from lakechadwq.matchup.scene import GridTransform
 from lakechadwq.matchup.synthetic import make_scene
 
 LON, LAT = 14.9653, 12.0966
