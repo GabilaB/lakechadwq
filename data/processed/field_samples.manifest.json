@@ -3,7 +3,6 @@
   "crs": "EPSG:4326",
   "n_rows": 11,
   "raw_sha256": "b7fecf8cfce88c7edcdbc06c162d7b372d79a54a656ccffdf937e96b7a84f948",
-  "parquet_sha256": "ba1634a1a727718be3ed275677289c730cfa466aaf6cacd66efe61b2a3a8e90b",
   "chla_at_floor_n": 6,
   "holding_days_range": [
     13,
