@@ -1,13 +1,13 @@
 # lakechadwq
 
-Lake Chad water-quality retrieval pipeline. Currently: Step 1 (field-data contracts) and Step 2 (satellite match-ups).
+Lake Chad water-quality retrieval pipeline. Currently: Steps 1 to 3 (field-data contracts, satellite match-ups, benchmark).
 
 ## Status
 | Step | Scope | State |
 |---|---|---|
 | 1 | Field-data contracts, validation, CI | done |
-| 2 | Satellite match-ups (core + tests done; live STAC/COG reader written, not yet run live) | in progress |
-| 3 | Benchmark and local calibration, LOOCV | planned |
+| 2 | Satellite match-ups (STAC/COG reader, QA, sensor-agnostic runner) | done, run live on Sentinel-2 |
+| 3 | Benchmark and local calibration, LOOCV | done, first run complete (turbidity: no predictor beats the LOO mean at n = 11; chl-a detection tentative) |
 | 4 | Manuscript rewrite | planned |
 | 5 | Production layer: versioning, drift, API | planned |
 
@@ -21,6 +21,7 @@ Lake Chad water-quality retrieval pipeline. Currently: Step 1 (field-data contra
     pip install -e ".[live]"
     python -m lakechadwq.matchup.live --dry-run     # list candidate scenes first
     python -m lakechadwq.matchup.live --family s2
+    python -m lakechadwq.benchmark --figure         # writes results/benchmark_s2/
 
 See `docs/decision_log.md` and `docs/data_lineage.md`.
 

@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,report]"
       - run: ruff check .
       - run: pytest
       - name: Rebuild processed data and fail if it drifts from the committed manifest

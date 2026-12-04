@@ -1,6 +1,6 @@
 """Live scene discovery (STAC) and COG windowed reads (rasterio).
 
-STATUS: written offline, NOT yet exercised against live catalogs. Run first:
+STATUS: exercised live against Earth Search (Sentinel-2 L2A); Landsat scaling unverified. Run first:
     python -m lakechadwq.matchup.live --dry-run
 which lists candidate scenes without reading pixels. Heavy dependencies are imported lazily so the
 rest of the package and CI stay light:  pip install -e ".[live]"

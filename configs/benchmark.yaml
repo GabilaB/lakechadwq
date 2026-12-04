@@ -1,0 +1,19 @@
+# Analysis plan, fixed in this file BEFORE the first benchmark run (the commit history is the
+# timestamp). Nothing here is tuned after seeing results; changes must be logged in
+# docs/decision_log.md with a reason.
+target: turbidity_ntu
+min_n: 6                    # a scenario with fewer matched samples is reported as skipped
+seed: 20260425
+n_perm: 20000
+# Pre-specified single-predictor linear candidates (no multi-band fitting: n is far too small).
+candidates: [red, green, nir, red_over_green, nir_over_green, dogliotti]
+# Published models evaluated as-is, with no fitting (raw), then via LOO recalibration.
+published: [dogliotti, dogliotti_red, dogliotti_nir]
+# Chl-a: detection analysis only. 6 of 11 values sit at the lab floor and are censored.
+detect_features: [nir_over_red, red_over_green, rededge_over_red, ndci]
+scenarios:
+  - {name: all, exclude_sample_ids: [], exclude_scene_dates: []}
+  - {name: drop_id1, exclude_sample_ids: [1], exclude_scene_dates: []}
+  - {name: drop_2026-04-27_scene, exclude_sample_ids: [], exclude_scene_dates: ["2026-04-27"]}
+  - {name: drop_id1_and_2026-04-27_scene, exclude_sample_ids: [1],
+     exclude_scene_dates: ["2026-04-27"]}

@@ -20,3 +20,29 @@ One line per decision: what, why, date. Append only.
 | 2026-12 | CV uses denominator max(|mean|, 0.02); negative reflectance tolerance -0.01 | CV is unstable near zero mean; residual atmospheric-correction noise over dark water |
 | 2026-12 | Off-tile scenes recorded as `no_data_at_point`, excluded from failure reasons | A coverage gap must not be read as cloud |
 | 2026-12 | No scene-level cloud filter in the STAC search; point-level QA decides | A 42%-cloud scene can be clear at a given point; SCL class counts stored per window |
+
+
+## Step 3 - benchmark design (v0.3.0)
+
+**Fixed before the first real run (configs/benchmark.yaml is the pre-analysis plan).**
+- Headline target is turbidity. Chl-a gets a detection analysis only: 6 of 11 lab values sit at the
+  0.27 ug/L floor (censored), so no regression is fitted to them.
+- Predictors are single-variable only (red, green, NIR, red/green, NIR/green, Dogliotti 2015). With
+  n=11, any multi-band fit would over-fit. Candidates are fixed in the config, not chosen after looking.
+- Validation is leave-one-out. Predictor selection is nested inside each outer fold, so choosing the
+  best predictor cannot leak the held-out sample (guarded by a pure-noise test).
+- Every model is compared with a leave-one-out mean baseline. `skill_vs_mean` = 1 - SSE/SSE_baseline;
+  zero means no better than predicting the mean of the other samples.
+- Significance uses exact-style Monte Carlo permutation tests (add-one corrected, seeded) with Holm
+  adjustment across the screened predictors. With 11 points the tests have low power, so a null
+  result is reported as "no detectable relationship at this n and range", not as "no relationship".
+- Sensitivity scenarios (config): all samples; without ID 1 (bare-soil SCL, shoreline); without the
+  27 April scene (42 percent cloud, high NIR); and both removed. They are reported side by side and
+  never used to drop points from the headline unless the reason was fixed here first.
+- Repeatability: where two acquisitions pass QC for the same sample, their reflectances are compared.
+  Same-date pairs (tile overlap) measure extraction noise; different-date pairs also include real change.
+- Published coefficients (Dogliotti 2015) are stored in configs/published_models.yaml with
+  `verified: false`. They were entered from memory of the paper and MUST be checked against it
+  before any number from them is quoted. Provenance JSON records the flag.
+- Sentinel-2 L2A BOA reflectance is used in place of water-leaving reflectance, and B4/B8 stand in for
+  the 645/859 nm bands the algorithm was calibrated on. Both are stated limitations.

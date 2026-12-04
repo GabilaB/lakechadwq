@@ -1,0 +1,10 @@
+{
+  "package_version": "0.3.0",
+  "n_samples": 11,
+  "dataset_sha256": "76ca04a8750aed10f1a63e8710eea4a9f7e7f7bad10fdd2744e6378a461107ea",
+  "benchmark_config_sha256": "5171db3c14194f14fdf648adceb3d552802fca46f02e716579a82450b7ae61d9",
+  "published_config_sha256": "bece23834f65dcfe03071092d5a37d91ca6f5b57c7f5c04dbf67990ac8026fa3",
+  "published_coefficients_verified": false,
+  "seed": 20260425,
+  "n_perm": 20000
+}

@@ -1,0 +1,17 @@
+# Published algorithm coefficients. `verified: false` means the numbers were entered from memory of
+# the source and MUST be checked against the paper before any result is quoted.
+dogliotti2015:
+  verified: false
+  citation: >
+    Dogliotti, A.I., Ruddick, K.G., Nechad, B., Doxaran, D., Knaeps, E. (2015). A single algorithm
+    to retrieve turbidity from remotely-sensed data in all coastal and estuarine waters.
+    Remote Sensing of Environment 156, 157-168.
+  notes: >
+    Calibrated for water-leaving reflectance at ~645 nm (red) and ~859 nm (NIR). Sentinel-2 B4
+    (665 nm) and B8 (842 nm) are used as the nearest bands, so a band-mismatch error is expected.
+    Sentinel-2 L2A bottom-of-atmosphere reflectance is used as a proxy for water-leaving
+    reflectance (rho_w = pi * Rrs); residual sky and sun glint are not removed.
+  red: {A: 228.1, C: 0.1641}
+  nir: {A: 3078.9, C: 0.2112}
+  w_lo: 0.05
+  w_hi: 0.07

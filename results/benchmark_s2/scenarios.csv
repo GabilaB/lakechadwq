@@ -1,0 +1,5 @@
+scenario,n,ran,excluded_ids,excluded_scene_dates
+all,11,True,,
+drop_id1,10,True,1,
+drop_2026-04-27_scene,9,True,,2026-04-27
+drop_id1_and_2026-04-27_scene,8,True,1,2026-04-27
